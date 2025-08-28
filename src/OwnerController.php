@@ -64,9 +64,9 @@
 
         private function processResourceRequest(string $method, string $id): void{
 
-            $dataset = $this->gateway->get_record($id);
+            $owner = $this->gateway->get_record($id);
 
-            if(!$dataset){
+            if(!$owner){
                 http_response_code(404);
                 echo json_encode(["message" => "Owner not found"]);
                 return;
@@ -74,7 +74,7 @@
 
             switch($method){
                 case "GET":
-                    echo json_encode($dataset);
+                    echo json_encode($owner);
                     break;
 
                 case "PATCH":
@@ -101,7 +101,7 @@
                     $rows = $this->gateway->update_record($not_null, $id);
 
                     echo json_encode([
-                        "message" => "Dataset $id updated",
+                        "message" => "Owner $id updated",
                         "rows" => $rows
                     ]);
 
@@ -111,7 +111,7 @@
                     $rows = $this->gateway->delete_record($id);
 
                     echo json_encode([
-                        "message" => "Dataset $id was deleted",
+                        "message" => "Owner $id was deleted",
                         "rows" => $rows
                     ]);
 

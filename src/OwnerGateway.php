@@ -105,7 +105,7 @@
 
             $stmt = $this->conn->prepare($sql);
 
-            $stmt->bindValue(":id", $id);
+            $stmt->bindValue(":id", $id, PDO::PARAM_INT);
 
             $stmt->execute();
 

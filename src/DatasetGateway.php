@@ -3,15 +3,23 @@
     class DatasetGateway{
 
         private PDO $conn;
-        // private string $tablename = "dataset";
+        private string $tablename = "dataset";
+        private string $tablename2 = "dept";
+        private string $tablename3 = "owners";
 
         public function __construct(Database $database){
             $this->conn = $database->getConnection();
         }
 
-        public function getAll(): array{
+        public function get_all(): array{
 
-            $sql = "SELECT * FROM dataset";
+            $tablename = $this->tablename;
+            $tablename2 = $this->tablename2;
+            $tablename3 = $this->tablename3;
+
+            $sql = "SELECT A.dataset_name, A.dataset_description, B.department_name, C.owner_name FROM $tablename AS A 
+                    LEFT JOIN $tablename2 AS B ON A.dataset_department = department_id
+                    LEFT JOIN $tablename3 AS C ON A.dataset_owner = C.owner_id";
 
             $query = $this->conn->query($sql);
 
@@ -46,7 +54,14 @@
 
         public function get_record(string $id){
 
-            $sql = "SELECT * FROM dataset WHERE dataset_id = :id";
+            $tablename = $this->tablename;
+            $tablename2 = $this->tablename2;
+            $tablename3 = $this->tablename3;
+
+            $sql = "SELECT A.dataset_name, A.dataset_description, B.department_name, C.owner_name FROM $tablename AS A 
+                    LEFT JOIN $tablename2 AS B ON A.dataset_department = department_id
+                    LEFT JOIN $tablename3 AS C ON A.dataset_owner = C.owner_id
+                    WHERE dataset_id = :id";
 
             $stmt = $this->conn->prepare($sql);
 
@@ -107,7 +122,7 @@
 
             $stmt = $this->conn->prepare($sql);
 
-            $stmt->bindValue(":id", $id);
+            $stmt->bindValue(":id", $id, PDO::PARAM_INT);
 
             $stmt->execute();
 

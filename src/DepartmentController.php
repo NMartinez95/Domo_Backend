@@ -64,7 +64,7 @@
                     $rows = $this->gateway->update_record($not_null, $id);
 
                     echo json_encode([
-                        "message" => "Dataset $id updated",
+                        "message" => "Department $id updated",
                         "rows" => $rows
                     ]);
 
@@ -74,7 +74,7 @@
                     $rows = $this->gateway->delete_record($id);
 
                     echo json_encode([
-                        "message" => "Dataset $id was deleted",
+                        "message" => "Department $id was deleted",
                         "rows" => $rows
                     ]);
 
@@ -111,7 +111,7 @@
 
                     http_response_code(201);
                     echo json_encode([
-                        "message" => "Product created",
+                        "message" => "Department Created",
                         "id" => $id
                     ]);
 

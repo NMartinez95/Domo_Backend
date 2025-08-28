@@ -1,21 +1,30 @@
 <?php
 
-
     class DatasetController{
 
         private DatasetGateway $gateway;
+        private DatasetColumnsGateway $columns_gateway;
 
-        public function __construct(DatasetGateway $gateway){
+        public function __construct(DatasetGateway $gateway, DatasetColumnsGateway $columns_gateway){
 
             $this->gateway = $gateway;
+            $this->columns_gateway = $columns_gateway;
 
         }
 
         public function processRequest(string $method, ?string $id): void {
             
             if($id){
+                
+                if (!ctype_digit($id)) {
+                    http_response_code(400);
+                    echo json_encode(["message" => "Invalid ID format. Expected an integer."]);
+                }
+                else{
+                    $this->processResourceRequest($method, $id);
+                }
 
-                $this->processResourceRequest($method, $id);
+                
 
             }
             else{
@@ -38,6 +47,8 @@
 
             switch($method){
                 case "GET":
+                    $dataset_columns = $this->columns_gateway->get_all_from_dataset($id);
+                    $dataset["Columns"] = $dataset_columns;
                     echo json_encode($dataset);
                     break;
 
@@ -75,10 +86,12 @@
 
                 case "DELETE":
                     $rows = $this->gateway->delete_record($id);
+                    $column_rows = $this->columns_gateway->delete_all_from_dataset($id);
 
                     echo json_encode([
-                        "message" => "Dataset $id was deleted",
-                        "rows" => $rows
+                        "message" => "Dataset $id and its information was deleted",
+                        "dataset affected" => $rows,
+                        "dataset columns affected" => $column_rows
                     ]);
 
                     break;
@@ -95,7 +108,7 @@
 
             switch($method){
                 case "GET":
-                    echo json_encode($this->gateway->getAll());
+                    echo json_encode($this->gateway->get_all());
                     break;
 
                 case "POST":
@@ -113,7 +126,7 @@
 
                     http_response_code(201);
                     echo json_encode([
-                        "message" => "Product created",
+                        "message" => "Dataset created",
                         "id" => $id
                     ]);
 

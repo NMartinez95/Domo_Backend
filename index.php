@@ -27,6 +27,7 @@ if($parts[1] != "Domo_Backend"){
 
 $route = $parts[3] ?? null;
 $id = $parts[4] ?? null;
+$extra_info = $parts[5] ?? null;
 
 // var_dump($parts);
 
@@ -42,7 +43,8 @@ if($route){
 
         case "datasets":
             $dataset_gateway = new DatasetGateway($database);
-            $dataset_controller = new DatasetController($dataset_gateway);
+            $dataset_columns_gateway = new DatasetColumnsGateway($database);
+            $dataset_controller = new DatasetController($dataset_gateway, $dataset_columns_gateway);
 
             $dataset_controller->processRequest($_SERVER["REQUEST_METHOD"], $id);
             
@@ -64,6 +66,22 @@ if($route){
 
             break;
 
+        case "columns":
+            $columns_gateway = new DatasetColumnsGateway($database);
+            $columns_controller = new DatasetColumnsController($columns_gateway);
+
+            $columns_controller->processRequest($_SERVER["REQUEST_METHOD"], $id);
+            
+            break;
+
+        case "kwords":
+            $key_words_gateway = new KeyWordsGateway($database);
+            $key_words_controller = new KeyWordsController($key_words_gateway);
+
+            $key_words_controller->processRequest($_SERVER["REQUEST_METHOD"], $id);
+
+            break;
+
         default:
             http_response_code(404);
             echo json_encode([
@@ -81,19 +99,10 @@ else{
     ]);
 }
 
-// $gateway = new DatasetGateway($database);
 
-// $controller = new DatasetController($gateway);
-
-// $dept_gateway = new DepartmentGateway($database);
-// $dept_controller = new DepartmentController($dept_gateway);
-
-// $dept_controller->processRequest($_SERVER["REQUEST_METHOD"], $id);
-
-// $owner_gateway = new OwnerGateway($database);
-// $owner_controller = new OwnerController($owner_gateway);
-
-// $owner_controller->processRequest($_SERVER["REQUEST_METHOD"], $id);
+// echo json_encode([
+//     "Method" => $_SERVER["REQUEST_METHOD"]
+// ]);
 
 
 ?>
